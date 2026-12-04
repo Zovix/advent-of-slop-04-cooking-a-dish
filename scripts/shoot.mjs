@@ -41,6 +41,7 @@ const mapY = (y) => y * 1.25;
 const probe = async (label) => {
   const s = await page.evaluate(() => {
     const g = window.__cookies;
+    if (g === undefined) return 'n/a (no ?debug)';
     return `${g.phase} cookies=${g.cookies.length} ptr=${Math.round(g.pointer.x)},${Math.round(g.pointer.y)}`;
   });
   console.log(label.padEnd(14), s);
