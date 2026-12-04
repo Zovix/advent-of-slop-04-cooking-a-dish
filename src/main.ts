@@ -959,6 +959,112 @@ function drawServe(): void {
   drawButton('again', 'Bake another batch', W / 2, H - 58);
 }
 
+// ---------------------------------------------------------------- christmas lights
+
+const LIGHT_COLORS = ['#e5484d', '#3f9963', '#f2c14e', '#7fb2e5', '#c77dab'];
+
+interface Swag {
+  x0: number;
+  y0: number;
+  cx: number;
+  cy: number;
+  x1: number;
+  y1: number;
+}
+
+interface Bulb {
+  x: number;
+  y: number;
+  nx: number; // inward direction: bulbs hang toward the middle of the screen
+  ny: number;
+  rgb: [number, number, number];
+  phase: number;
+}
+
+const swags: Swag[] = [];
+const bulbs: Bulb[] = [];
+
+function buildLights(): void {
+  const inset = 14; // where the wire attaches to the wall
+  const span = 82; // attachment spacing along each edge
+  const sag = 26; // how far the middle of a swag dips inward
+  // top, right, bottom, left — each traversed so the corners meet
+  const edges = [
+    { ax: inset, ay: inset, bx: W - inset, by: inset, ix: 0, iy: 1 },
+    { ax: W - inset, ay: inset, bx: W - inset, by: H - inset, ix: -1, iy: 0 },
+    { ax: W - inset, ay: H - inset, bx: inset, by: H - inset, ix: 0, iy: -1 },
+    { ax: inset, ay: H - inset, bx: inset, by: inset, ix: 1, iy: 0 },
+  ];
+  let ci = 0;
+  for (const e of edges) {
+    const len = Math.hypot(e.bx - e.ax, e.by - e.ay);
+    const n = Math.max(1, Math.round(len / span));
+    for (let i = 0; i < n; i++) {
+      const t0 = i / n;
+      const t1 = (i + 1) / n;
+      const tm = (t0 + t1) / 2;
+      const px = (t: number) => e.ax + (e.bx - e.ax) * t;
+      const py = (t: number) => e.ay + (e.by - e.ay) * t;
+      const mx = px(tm) + e.ix * sag;
+      const my = py(tm) + e.iy * sag;
+      swags.push({ x0: px(t0), y0: py(t0), cx: mx, cy: my, x1: px(t1), y1: py(t1) });
+      for (const u of [0.3, 0.7]) {
+        // point on the quadratic curve
+        const qx = (1 - u) * (1 - u) * px(t0) + 2 * (1 - u) * u * mx + u * u * px(t1);
+        const qy = (1 - u) * (1 - u) * py(t0) + 2 * (1 - u) * u * my + u * u * py(t1);
+        const hex = LIGHT_COLORS[ci++ % LIGHT_COLORS.length] as string;
+        bulbs.push({ x: qx, y: qy, nx: e.ix, ny: e.iy, rgb: hexRgb(hex), phase: ci * 1.7 });
+      }
+    }
+  }
+}
+buildLights();
+
+function drawLights(): void {
+  // wire
+  ctx.strokeStyle = '#1c3a26';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  for (const s of swags) {
+    ctx.moveTo(s.x0, s.y0);
+    ctx.quadraticCurveTo(s.cx, s.cy, s.x1, s.y1);
+  }
+  ctx.stroke();
+
+  for (const b of bulbs) {
+    const tw = 0.68 + 0.32 * Math.sin(state.time * 2.1 + b.phase);
+    const [r, g, bl] = b.rgb;
+    const bx = b.x + b.nx * 11;
+    const by = b.y + b.ny * 11;
+    // glow, added over the scene
+    ctx.globalCompositeOperation = 'lighter';
+    const glow = ctx.createRadialGradient(bx, by, 0, bx, by, 16);
+    glow.addColorStop(0, `rgba(${r},${g},${bl},${0.4 * tw})`);
+    glow.addColorStop(1, `rgba(${r},${g},${bl},0)`);
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(bx, by, 16, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    // socket
+    ctx.fillStyle = '#1c3a26';
+    ctx.beginPath();
+    ctx.arc(b.x + b.nx * 4, b.y + b.ny * 4, 3.4, 0, Math.PI * 2);
+    ctx.fill();
+    // bulb
+    const lit = mixHex(`#${[r, g, bl].map((v) => v.toString(16).padStart(2, '0')).join('')}`, '#ffffff', 0.25 + 0.3 * tw);
+    ctx.fillStyle = lit;
+    ctx.beginPath();
+    ctx.arc(bx, by, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+    // highlight
+    ctx.fillStyle = `rgba(255,255,255,${0.5 * tw})`;
+    ctx.beginPath();
+    ctx.arc(bx - 1.6, by - 1.8, 1.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
 // ---------------------------------------------------------------- input
 
 function toCanvas(e: PointerEvent): { x: number; y: number } {
@@ -1104,6 +1210,8 @@ function frame(now: number): void {
       drawServe();
       break;
   }
+
+  drawLights();
 
   // particles
   for (let i = particles.length - 1; i >= 0; i--) {
