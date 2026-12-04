@@ -99,10 +99,16 @@ function shapeParts(shape: Shape, r: number): Part[] {
       ];
     case 'gingerbread':
       return [
-        { kind: 'circle', x: 0, y: -r * 0.55, r: r * 0.42 },
-        { kind: 'limb', x1: -r * 0.75, y1: -r * 0.15, x2: r * 0.75, y2: -r * 0.15, w: r * 0.3 },
-        { kind: 'limb', x1: 0, y1: -r * 0.35, x2: 0, y2: r * 0.35, w: r * 0.55 },
-        { kind: 'limb', x1: -r * 0.4, y1: r * 0.9, x2: r * 0.4, y2: r * 0.9, w: r * 0.32 },
+        // head
+        { kind: 'circle', x: 0, y: -r * 0.6, r: r * 0.38 },
+        // torso
+        { kind: 'limb', x1: 0, y1: -r * 0.3, x2: 0, y2: r * 0.32, w: r * 0.52 },
+        // arms, angled slightly down from the shoulders
+        { kind: 'limb', x1: 0, y1: -r * 0.18, x2: -r * 0.8, y2: r * 0.02, w: r * 0.24 },
+        { kind: 'limb', x1: 0, y1: -r * 0.18, x2: r * 0.8, y2: r * 0.02, w: r * 0.24 },
+        // legs, splayed apart from the hips
+        { kind: 'limb', x1: 0, y1: r * 0.25, x2: -r * 0.42, y2: r * 0.92, w: r * 0.28 },
+        { kind: 'limb', x1: 0, y1: r * 0.25, x2: r * 0.42, y2: r * 0.92, w: r * 0.28 },
       ];
     case 'bell':
       return [
