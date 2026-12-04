@@ -3,20 +3,52 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>My Advent of AI Slop entry</title>
-    <meta name="description" content="Made for Advent of AI Slop, December 2026." />
+    <title>Christmas cookies — Day 4, Advent of AI Slop</title>
+    <meta
+      name="description"
+      content="Bake Christmas cookies in your browser: pick a cutter, stamp the dough, pipe icing, and pull them out of the oven before they burn. All hand-drawn on a canvas."
+    />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="My Advent of AI Slop entry" />
-    <meta property="og:description" content="Made for Advent of AI Slop, December 2026." />
+    <meta property="og:title" content="Christmas cookies — Day 4, Advent of AI Slop" />
+    <meta
+      property="og:description"
+      content="Pick a cutter, stamp the dough, pipe icing, bake to golden. An interactive cookie kitchen drawn entirely on a canvas."
+    />
     <meta property="og:url" content="%VITE_SITE_URL%/" />
     <meta property="og:image" content="%VITE_SITE_URL%/preview.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="module" src="./src/badge.ts"></script>
     <script type="module" src="./src/main.ts"></script>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #241a12;
+        overflow: hidden;
+      }
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #app {
+        width: 100%;
+        height: 100%;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+        cursor: pointer;
+      }
+    </style>
   </head>
   <body>
     <!-- day: the day of December this was made for, 1 to 24. name: the title of that day. -->
-    <advent-badge day="1" name="Living fishtank"></advent-badge>
+    <advent-badge day="4" name="Cooking a dish"></advent-badge>
     <main id="app"></main>
   </body>
 </html>

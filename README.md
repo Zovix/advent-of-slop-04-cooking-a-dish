@@ -1,32 +1,45 @@
-# My Advent of AI Slop entry
+# Christmas cookies — Day 4, Advent of AI Slop
 
-A template for [Advent of AI Slop](https://advent-of-slop.quesma.com): one small web page a day, 1 to 24 December
-2026, built with any AI tool and published on your own GitHub Pages. One copy of this template per day.
+[Live page](https://zovix.github.io/advent-of-slop-04-cooking-a-dish/) · [Day 4 on the calendar](https://advent-of-slop.quesma.com/day/4/)
 
-1. **Use this template** (the green button above) to make your own copy. Owner: you. Visibility: public. Name: the
-   one shown behind the day's door, such as `advent-of-slop-01-living-fishtank`.
-2. Switch on publishing, as below.
-3. Tell your coding agent what you want to build, and give it the instructions shown next to the day's idea.
+An interactive cookie kitchen for "Cooking a dish". Pick a cutter — star, tree, gingerbread man, heart, bell or
+snowball — stamp cookies into the dough, pipe icing with six colours and four tools (dots, zigzag, sprinkles,
+faces), then bake: watch the browning meter, pull the tray out in the golden zone, and get rated on the plate.
+Everything is drawn on one Canvas 2D surface: no libraries, no assets, no server.
 
-## Publishing
+## Sources
 
-Every push to `main` publishes the page at `https://<you>.github.io/<repository>/`. GitHub needs it switched on
-once per repository:
+Nothing is loaded. Every cookie shape is a handful of paths; the outline trick is worth writing down: each shape is
+drawn twice, first stroked thick in the crust colour and then filled in the dough colour, so overlapping limbs and
+tiers (a gingerbread man's arms, a tree's three triangles) union into one silhouette with a piped-looking edge —
+no outline maths anywhere. Decorations store positions in units of the cookie radius, so the same cookie renders
+at any size.
 
-- **Settings > Pages > Source: GitHub Actions**
-- or, with the GitHub CLI: `gh api -X POST "repos/{owner}/{repo}/pages" -f build_type=workflow`
+- [Day 4 of Advent of AI Slop](https://advent-of-slop.quesma.com/day/4/) for the brief, and the
+  [template](https://github.com/QuesmaOrg/advent-of-slop-template) this sits on.
+- Tooling used to check the page, not shipped: system Chromium with
+  [`puppeteer-core`](https://github.com/puppeteer/puppeteer) (Apache-2.0) in [`scripts/`](scripts) —
+  `shoot.mjs` drives a full batch through all five phases and screenshots each one, `preview.mjs` renders the
+  1200×630 `preview.png`.
 
-If a "Publish" run failed before that, open it in the **Actions** tab and press **Re-run all jobs**.
+## How it was made
 
-## More
+One session of the coding agent **pi**, with **Qwen3.8-Flash-Next NVIDIA-NVFP4** doing the editing — about
+57 assistant turns, roughly **2.5M tokens** (mostly cache reads, ~40k output).
 
-Step by step, from no GitHub account at all: [how to start](https://advent-of-slop.quesma.com/start/).
+The loop was again build → drive in headless Chromium → screenshot → look → fix. That caught what reading the code
+could not: TypeScript 7 not preserving a null-narrowing into closures, a letterbox offset in the test harness that
+made every synthetic click land 32px off, and two result lines drawn on top of each other on the Serve screen.
+The `?debug` query parameter exposes the game state on `window` so the driver can assert on phases and cookie
+positions after every click.
 
-It is Vite and TypeScript with pnpm, and a workflow that publishes every push to `main`. What you build is yours
-to choose. Details for you and your agent: [AGENTS.md](AGENTS.md).
+## Running it
 
 ```sh
 pnpm install
 pnpm dev      # http://localhost:5173/
-pnpm build
+pnpm build    # typecheck + build to dist/
 ```
+
+Pushing to `main` publishes to GitHub Pages with the workflow in [`.github/workflows/pages.yml`](.github/workflows/pages.yml).
+Details for agents: [AGENTS.md](AGENTS.md).
