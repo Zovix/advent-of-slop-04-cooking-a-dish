@@ -577,8 +577,8 @@ function drawCut(): void {
   const n = state.cookies.length;
   const hint =
     n >= MIN_COOKIES
-      ? `Click the dough to stamp more (${n}/${MAX_COOKIES}), or head to decorating.`
-      : `Click the dough to stamp ${MIN_COOKIES}–${MAX_COOKIES} cookies.`;
+      ? `Click the dough to stamp more (${n}/${MAX_COOKIES}) — or swap the cutter on the right for a different shape.`
+      : `Click the dough to stamp ${MIN_COOKIES}–${MAX_COOKIES} cookies; the cutter on the right swaps shapes.`;
   drawHeading('Roll out the dough', hint);
 
   // board
@@ -631,6 +631,41 @@ function drawCut(): void {
   }
 
   if (n >= MIN_COOKIES) drawButton('toDecorate', 'To the icing →', W / 2, H - 62);
+
+  drawCutterPicker();
+}
+
+// The cutter palette shown during the cut phase: switching here stamps a
+// different shape into the same batch.
+function drawCutterPicker(): void {
+  const px = 880;
+  text('Cutter', px, 152, 15, PAL.inkDim);
+  SHAPES.forEach((s, i) => {
+    const y = 198 + i * 62;
+    const sel = state.shape === s.id;
+    const dx = state.pointer.x - px;
+    const dy = state.pointer.y - y;
+    const hot = dx * dx + dy * dy < 27 * 27;
+    ctx.beginPath();
+    ctx.arc(px, y, 27, 0, Math.PI * 2);
+    ctx.fillStyle = hot ? '#4a2d1a' : PAL.panel;
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = sel ? PAL.accent : PAL.panelEdge;
+    ctx.stroke();
+    ctx.save();
+    ctx.translate(px, y);
+    ctx.beginPath();
+    for (const p of shapeParts(s.id, 16)) tracePart(ctx, p);
+    ctx.strokeStyle = sel ? '#ffe9b0' : hot ? '#e8edf5' : '#c9cdd4';
+    ctx.lineWidth = 2.5;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    ctx.restore();
+    buttons.push({ id: `shape:${s.id}`, x: px - 27, y: y - 27, w: 54, h: 54 });
+  });
+  const sel = SHAPES.find((s) => s.id === state.shape);
+  if (sel !== undefined) text(sel.label, px, 545, 14, PAL.accent);
 }
 
 // ---------------------------------------------------------------- phase: decorate
@@ -1113,8 +1148,10 @@ function onClick(id: string): void {
     const s = SHAPES.find((sh) => id === `shape:${sh.id}`);
     if (s !== undefined) {
       state.shape = s.id;
-      state.phase = 'cut';
-      state.fade = 1;
+      if (state.phase === 'cutter') {
+        state.phase = 'cut';
+        state.fade = 1;
+      }
     }
   } else if (id.startsWith('icing:')) {
     const i = Number(id.slice(6));
